@@ -476,6 +476,7 @@ h1{font-weight:400;font-size:clamp(54px,15vw,84px);line-height:.95;letter-spacin
 .fbsheet,.warnbox,.sheet{background:var(--panel);border:3px solid var(--cyan);box-shadow:0 8px 0 #05070f,0 0 0 4px #090c1a}
 .menuwrap,.fbwrap{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(5,7,15,.86)}
 input,textarea,select{font-family:var(--mono);font-size:22px}
+.mutebtn{left:14px!important;right:auto!important}
 
 .mascot .eyes{transform-box:fill-box;transform-origin:center}
 .vdoor{width:min(240px,64vw);image-rendering:pixelated;filter:drop-shadow(0 8px 0 rgba(0,0,0,.55))}
@@ -494,6 +495,7 @@ input,textarea,select{font-family:var(--mono);font-size:22px}
 <button id="menubtn" class="menubtn" type="button" aria-label="Menu" aria-haspopup="true" aria-expanded="false"><i></i><i></i><i></i></button>
 <div id="menu" class="menuwrap" hidden><div class="sheet" role="dialog" aria-label="Menu"></div></div>
 <button id="fbbtn" class="fbbtn" type="button" aria-haspopup="dialog">Feedback</button>
+<button id="mutebtn" class="fbbtn mutebtn" type="button" aria-pressed="true">Sound: on</button>
 <div id="fb" class="fbwrap" hidden><div class="fbsheet" role="dialog" aria-label="Send feedback"></div></div>
 <div class="wrap" id="app"></div>
 <script>
@@ -1147,6 +1149,85 @@ function render(){
   saveCur();
 }
 
+/* ---------- sound effects: tiny synthesized chiptune beeps (no audio files) ---------- */
+var SND_KEY="dwindle.snd",sndOn=true,AC=null;
+try{sndOn=localStorage.getItem(SND_KEY)!=="off";}catch(e){}
+function sndCtx(){
+  if(!sndOn)return null;
+  try{
+    if(!AC){var C=window.AudioContext||window.webkitAudioContext;if(!C)return null;AC=new C();}
+    if(AC.state==="suspended")AC.resume();
+    return AC;
+  }catch(e){return null;}
+}
+function tone(f,d,type,vol,delay,to){
+  var c=sndCtx();if(!c)return;
+  try{
+    var t=c.currentTime+(delay||0),o=c.createOscillator(),g=c.createGain();
+    o.type=type||"square";o.frequency.setValueAtTime(f,t);
+    if(to)o.frequency.exponentialRampToValueAtTime(to,t+d);
+    g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime((vol||0.5)*0.09,t+0.01);g.gain.exponentialRampToValueAtTime(0.0001,t+d);
+    o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+d+0.02);
+  }catch(e){}
+}
+var SFX={
+  up:function(n){tone(440*Math.pow(1.0595,Math.min(n,20)),0.06,"square",0.6);},
+  down:function(n){tone(330*Math.pow(1.0595,Math.min(n,20)),0.06,"square",0.5);},
+  swoosh:function(){tone(300,0.14,"triangle",0.7,0,700);},
+  clear:function(){tone(500,0.14,"triangle",0.7,0,200);},
+  start:function(){[523,659,784,1047].forEach(function(f,i){tone(f,0.09,"square",0.6,i*0.07);});},
+  lock:function(){tone(220,0.08,"square",0.7);tone(330,0.1,"square",0.7,0.07);},
+  perfect:function(){[523,659,784,1047,1319].forEach(function(f,i){tone(f,0.11,"square",0.7,i*0.08);});},
+  good:function(){tone(523,0.1,"square",0.6);tone(784,0.16,"square",0.6,0.09);},
+  meh:function(){tone(392,0.12,"triangle",0.8);tone(330,0.18,"triangle",0.8,0.11);},
+  bad:function(){tone(300,0.14,"sawtooth",0.6);tone(220,0.14,"sawtooth",0.6,0.12);tone(150,0.28,"sawtooth",0.6,0.24);},
+  wipe:function(){tone(440,0.16,"sawtooth",0.7,0,110);tone(220,0.5,"sawtooth",0.7,0.18,55);},
+  time:function(){tone(180,0.4,"sawtooth",0.7,0,70);},
+  tick:function(){tone(880,0.04,"square",0.45);},
+  tickLow:function(){tone(1175,0.07,"square",0.7);},
+  next:function(){tone(660,0.05,"square",0.5);},
+  win:function(){[523,659,784,659,784,1047].forEach(function(f,i){tone(f,0.13,"square",0.7,i*0.1);});},
+  lose:function(){[392,370,349,330].forEach(function(f,i){tone(f,0.22,"triangle",0.9,i*0.2);});}
+};
+function sfx(n,a){if(!sndOn)return;try{SFX[n](a);}catch(e){}}
+(function(){
+  var _inc=inc,_dec=dec,_rest=rest,_even=evenSplit,_clear=clearChips,_lock=lock,_next=next,_begin=begin,_resume=resumeDaily;
+  inc=function(i){var p=pile();_inc(i);if(pile()!==p)sfx("up",CHIPS-pile());};
+  dec=function(i){var p=pile();_dec(i);if(pile()!==p)sfx("down",CHIPS-pile());};
+  rest=function(i){var p=pile();_rest(i);if(pile()!==p)sfx("swoosh");};
+  evenSplit=function(){var was=S.screen;_even();if(was==="play")sfx("swoosh");};
+  clearChips=function(){var p=pile();_clear();if(pile()!==p)sfx("clear");};
+  begin=function(m){var was=S.screen;_begin(m);if(S.screen!==was||S.screen==="play")sfx("start");};
+  resumeDaily=function(){_resume();sfx("start");};
+  lock=function(force){
+    var was=S.screen,n=S.log.length;_lock(force);
+    if(was!=="play"||S.log.length===n)return;
+    var e=S.log[S.log.length-1],c=e.chips[e.correct],f=c/CHIPS;
+    if(e.timeout&&e.unplaced>0&&c===0)sfx("time");
+    else if(c===0)sfx("wipe");
+    else if(f>=1)sfx("perfect");
+    else if(f>=0.5)sfx("good");
+    else if(f>=0.25)sfx("meh");
+    else sfx("bad");
+  };
+  next=function(){var was=S.screen;_next();if(was==="reveal"){if(S.screen==="end")sfx(S.over?"lose":"win");else sfx("next");}};
+})();
+var lastTickSec=-1;
+function sfxTick(ms){
+  var s=Math.ceil(ms/1000);if(s>5||s===lastTickSec)return;lastTickSec=s;sfx(s<=3?"tickLow":"tick");
+}
+function setSnd(on){
+  sndOn=on;try{localStorage.setItem(SND_KEY,on?"on":"off");}catch(e){}
+  var b=document.getElementById("mutebtn");if(b){b.textContent=on?"Sound: on":"Sound: off";b.setAttribute("aria-pressed",on?"true":"false");}
+  if(on){sndCtx();sfx("next");}
+}
+(function(){
+  var b=document.getElementById("mutebtn");if(!b)return;
+  b.textContent=sndOn?"Sound: on":"Sound: off";b.setAttribute("aria-pressed",sndOn?"true":"false");
+  b.addEventListener("click",function(){setSnd(!sndOn);});
+})();
+document.addEventListener("pointerdown",function(){if(sndOn)sndCtx();},{once:true});
+
 /* ---------- input ---------- */
 document.getElementById("app").addEventListener("click",function(ev){
   var el=ev.target.closest("[data-act]");
@@ -1174,6 +1255,7 @@ setInterval(function(){
   if(S.screen!=="play"||!S.tEnd)return;
   var ms=S.tEnd-Date.now();
   if(ms<=0){lock(true);return;}
+  sfxTick(ms);
   var t=document.getElementById("tmr");if(!t)return;
   var b=document.getElementById("tbar"),n=document.getElementById("tnum");
   if(b)b.style.width=(ms/(TIME*1000)*100).toFixed(1)+"%";
