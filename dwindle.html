@@ -570,6 +570,27 @@ hr.rule{margin:10px 0}
   .bankrow{padding:6px 12px 8px}
   .rows{margin-top:10px;gap:7px}
 }
+
+/* compact home screen: buttons above the fold */
+.hero{margin:0}
+.hero .vdoor{width:min(300px,52vw,25vh)}
+.herotitle .lbl{margin-top:12px!important;font-size:13px}
+h1.brand{font-size:clamp(56px,17vw,104px);margin:2px 0 0}
+.herotitle .tagline{font-size:18px;margin:6px 0 0}
+.herotitle .standfirst{font-size:17px;line-height:1.15;margin:6px auto 0;max-width:46ch}
+.lineblock{margin:10px 0 0;padding:8px 14px}
+.lineblock .lbl{font-size:13px}
+.lineblock .lineno{font-size:clamp(2.2rem,9vw,3rem);margin-top:2px}
+.lineblock .linelbl{font-size:12px;margin-top:0}
+.lineblock p{margin:4px auto 0;font-size:12px;max-width:none}
+.lineblock .lineno{font-size:clamp(2.6rem,10vw,3.6rem)!important}
+.nav{margin-top:12px;justify-content:center}
+.nav+.hint{text-align:center}
+@media (max-width:600px){.herotitle .standfirst{display:none}.lineblock p{display:none}}
+@media (min-width:601px){.herotitle .standfirst{display:none}}
+@media (max-width:600px){.hero .vdoor{width:min(170px,30vh)}}
+.tiles{grid-template-columns:repeat(2,1fr)}
+@media (min-width:700px){.tiles{grid-template-columns:repeat(4,1fr)}}
 </style>
 <script>/* analytics (GoatCounter): only counts visits to the real site, not previews or local tests */
 (function(){var h=location.hostname;if(h!=="dwindle.us"&&h!=="www.dwindle.us")return;var s=document.createElement("script");s.async=true;s.src="https://gc.zgo.at/count.js";s.setAttribute("data-goatcounter","https://dwindle.goatcounter.com/count");document.head.appendChild(s);})();</script>
@@ -954,6 +975,11 @@ function statsView(){
   var cal=BUCKETS.map(function(b,i){var x=B.cal[i];
     return '<tr><td>'+b[2]+'</td><td>'+x.n+'</td><td>'+(x.n?Math.round(x.s/x.n*100)+'%':'\u2014')+'</td><td>'+(x.n?Math.round(x.h/x.n*100)+'%':'\u2014')+'</td></tr>';}).join("");
   var hd='<span class="lbl" style="display:block;margin-top:6px">Dwindle \u00b7 your stats</span>';
+  if(!B.n&&B.dailies>0)return hd+'<h1>Your daily record.</h1><p class="lead">This run was saved before per-question stats were tracked, so the detailed breakdown starts with your next daily.</p>'+
+    '<div class="tiles"><div class="tile"><span class="lbl">Best daily</span><div class="v">'+(B.best===null?'\u2014':usd(B.best))+'</div></div>'+
+    '<div class="tile"><span class="lbl">Daily streak</span><div class="v">'+B.streak+'</div></div>'+
+    '<div class="tile"><span class="lbl">Dailies played</span><div class="v">'+B.dailies+'</div></div></div>'+
+    '<div class="nav"><button class="go" data-act="back">Back</button><button class="ghost" data-act="reset">'+(S.confirm?'Tap again to erase stats':'Reset stats')+'</button></div>';
   if(!B.n)return hd+'<h1>No stats yet.</h1><p class="lead">Finish a daily run and your numbers will start building here.</p><div class="nav"><button class="go" data-act="back">Back</button></div>';
   var th=function(a){return '<thead><tr><th>'+a+'</th><th>Questions</th><th>Avg on right</th><th>Top pick right</th></tr></thead>';};
   return hd+'<h1>How you actually play.</h1>'+
@@ -962,16 +988,17 @@ function statsView(){
       '<div class="tile"><span class="lbl">Best daily</span><div class="v">'+(B.best===null?'\u2014':usd(B.best))+'</div></div>'+
       '<div class="tile"><span class="lbl">Daily streak</span><div class="v">'+B.streak+'</div></div>'+
       '<div class="tile"><span class="lbl">Dailies played</span><div class="v">'+B.dailies+'</div></div>'+
-      (B.ubest?'<div class="tile"><span class="lbl">Best unlimited</span><div class="v">'+B.ubest+'</div></div>':'')+
+      '<div class="tile"><span class="lbl">Best unlimited</span><div class="v">'+(B.ubest||'\u2014')+'</div></div>'+
       '<div class="tile"><span class="lbl">Questions</span><div class="v">'+B.n+'</div></div>'+
       '<div class="tile"><span class="lbl">Avg on right</span><div class="v">'+Math.round(B.sumF/B.n*100)+'%</div></div>'+
       '<div class="tile"><span class="lbl">Top pick right</span><div class="v">'+pc(B.topHit,B.topN)+'</div></div>'+
+      '<div class="tile"><span class="lbl">Big bets right</span><div class="v">'+pc(B.cal[3].h+B.cal[4].h,B.cal[3].n+B.cal[4].n)+'</div></div>'+
     '</div>'+
     '<table class="bench"><caption class="lbl" style="text-align:left;padding-top:22px">Calibration of your chips</caption><thead><tr><th>Chips on an answer</th><th>Times</th><th>You placed</th><th>Actually right</th></tr></thead><tbody>'+cal+'</tbody></table>'+
     '<p class="foot">Well calibrated means \u201cYou placed\u201d and \u201cActually right\u201d match. Right much less than placed means overconfident; much more means too cautious.</p>'+
     '<table class="bench"><caption class="lbl" style="text-align:left;padding-top:22px">By category</caption>'+th('')+'<tbody>'+rows(B.cat,cats,function(k){return k;})+'</tbody></table>'+
     '<p class="foot">Your stats and streak are saved on this device and browser only. A new phone, or cleared browser data, starts fresh.</p>'+
-    '<div class="nav"><button class="go" data-act="back">Back</button><button class="ghost" data-act="reset">'+(S.confirm?'Tap again to erase all stats':'Reset stats')+'</button></div>';
+    '<div class="nav"><button class="go" data-act="back">Back</button><button class="ghost" data-act="reset">'+(S.confirm?'Tap again to erase stats':'Reset stats')+'</button></div>';
 }
 
 /* ---------- render + reveal animation ---------- */
@@ -1342,7 +1369,7 @@ document.getElementById("app").addEventListener("click",function(ev){
   else if(a==="next")next();
   else if(a==="stats"){S.back=S.screen;S.confirm=false;S.screen="stats";render();window.scrollTo(0,0);}
   else if(a==="back"){S.confirm=false;S.screen=S.back||"start";render();window.scrollTo(0,0);}
-  else if(a==="reset"){if(S.confirm){B=newB();S.confirm=false;saveB();S.screen="start";render();}else{S.confirm=true;render();}}
+  else if(a==="reset"){if(S.confirm){var keep=B.daily,ld=B.lastDay,dev=/[#&?]dev\b/.test(location.href);B=newB();if(!dev&&keep&&keep.day===today()){B.daily=keep;B.lastDay=ld;B.dailies=1;B.runs=1;B.best=keep.bank;B.streak=1;}S.confirm=false;saveB();S.screen="start";render();}else{S.confirm=true;render();}}
 });
 setInterval(function(){
   if(S.screen!=="play"||!S.tEnd)return;
