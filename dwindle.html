@@ -533,6 +533,8 @@ hr.rule{margin:10px 0}
 .lockbar .ghost{box-shadow:0 3px 0 #05070f}
 .lockbar .go{box-shadow:0 4px 0 #7e1f19,inset 0 2px 0 rgba(255,255,255,.25)}
 .lockbar .go:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 #7e1f19}
+.mini:disabled{opacity:.35;cursor:default;border-color:var(--edge);color:var(--ink-soft);box-shadow:0 4px 0 #05070f}
+.mini:disabled:hover{color:var(--ink-soft);border-color:var(--edge)}
 @media (hover:none){.hint:not(.credit){display:none}}
 
 /* PC: show all four answers side by side (2x2) so the whole question fits on screen. Phones keep the single column. */
@@ -872,7 +874,7 @@ function rowsPlay(d){
       '<div class="hctl">'+
         '<button class="step" data-act="dec" data-i="'+i+'" aria-label="Remove a chip from '+esc(text)+'"'+(c===0?' disabled':'')+'>−</button>'+
         '<button class="step" data-act="inc" data-i="'+i+'" aria-label="Add a chip to '+esc(text)+'"'+(pl===0?' disabled':'')+'>+</button>'+
-        (pl>0?'<button class="mini" data-act="rest" data-i="'+i+'">Rest</button>':'')+
+        '<button class="mini" data-act="rest" data-i="'+i+'"'+(pl===0?' disabled':'')+'>Rest</button>'+
       '</div></div></div>';
   });
   return out;
@@ -1187,11 +1189,7 @@ function wireFb(){
       if(FEEDBACK_FORM){
         var url=FEEDBACK_FORM,sent=body.slice(0,1800);
         var fallback=function(){
-          var u=url+(FEEDBACK_ENTRY?(url.indexOf("?")<0?"?":"&")+"usp=pp_url&"+encodeURIComponent(FEEDBACK_ENTRY)+"="+encodeURIComponent(sent):"");
-          if(!FEEDBACK_ENTRY&&navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(body).catch(function(){});
-          var win=null;try{win=window.open(u,"_blank");}catch(e){}
-          fbMsg=win?"Opened the feedback form with your message filled in. Press Submit there.":"Could not send from here. Your message is copied, so paste it to whoever sent you the game.";
-          if(!win&&navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(body).catch(function(){});
+          fbMsg="Could not send right now. Your message is still here, so please try again in a moment.";
           w.firstChild.innerHTML=fbHTML();
         };
         if(FEEDBACK_ENTRY&&window.fetch){
