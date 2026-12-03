@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dwindle</title>
+<meta name="author" content="Kasen Saeger">
+<meta name="copyright" content="© 2026 Kasen Saeger">
+<!-- Dwindle © 2026 Kasen Saeger. The game, its code, design and artwork are original work. Questions from the Open Trivia Database are CC BY-SA 4.0. -->
 <meta name="description" content="Dwindle: trivia for the overconfident. Seven trivia questions, a $1,000,000 bank, and 20 chips to spread over the answers. Put chips on what you know.">
 <meta name="theme-color" content="#090c1a">
 <meta property="og:type" content="website">
@@ -806,7 +809,7 @@ function squaresHTML(kept){
   return s+'</div>';
 }
 function shareText(r){
-  return "Dwindle \u00b7 "+dayLabel(r.day)+"\n"+usd(r.bank)+" left in the vault of "+usd(START)+" ("+pctText(r.bank/START*100)+")\nThe line: ~"+usd(r.par);
+  return "Dwindle \u00b7 "+dayLabel(r.day)+"\n"+usd(r.bank)+" left in the vault of "+usd(START)+" ("+pctText(r.bank/START*100)+")\nThe line: ~"+usd(r.par)+"\ndwindle.us";
 }
 
 function next(){
@@ -881,6 +884,7 @@ function startView(){
     '<table class="payoff"><thead><tr><th>Chips on the right answer</th><th>Bank after</th><th>Kept</th></tr></thead><tbody>'+tbl+'</tbody></table>'+
     '<p class="hint">'+(B.best!==null?'Best daily bank: '+usd(B.best)+' · '+B.runs+(B.runs===1?' daily':' dailies')+' saved in this browser. ':'')+'Keys: 1–4 add a chip, Shift+1–4 remove one, Enter locks in.</p>'+
     '<p class="hint credit">Many questions come from the <a href="https://opentdb.com" target="_blank" rel="noopener">Open Trivia Database</a>, used under <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>.</p>'+
+    '<p class="hint credit">\u00a9 2026 Kasen Saeger. Dwindle, its code, design and artwork are original work. Questions from the Open Trivia Database are credited above.</p>'+
     '<p class="hint credit">We count visits and anonymous daily results to improve the game. No accounts, no personal info.</p>';
 }
 
