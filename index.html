@@ -604,6 +604,17 @@ h1.brand{font-size:clamp(56px,17vw,104px);margin:2px 0 0}
 .coachtxt b{color:var(--gold,#f2b632);font-weight:400}
 .coachcard .go{font-size:28px;padding:10px 40px}
 .coachskip{display:block;margin-top:16px;font-size:18px;color:var(--gold,#f2b632)}
+/* mobile: no double-tap zoom on fast taps (pinch zoom still works), no text selection or tap flash on buttons, and
+   form fields at 16px so iOS does not zoom in when one is focused */
+html,body{touch-action:manipulation}
+button,a,label,.opt,.chip,[onclick],[role="button"]{touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
+button,.opt,.chip,.nav a,.nav button{-webkit-user-select:none;user-select:none}
+.fbsheet textarea,input,select,textarea{font-size:max(16px,1em)}
+/* answer cards: the "N chips · $X if right" line always sits on its own line under the answer, lined up with the
+   answer text, so a long answer name no longer pushes it to a different place from the other cards */
+.htop .otext{flex:1 1 calc(100% - 24px)}
+.htop .amt{margin-left:24px;flex:0 0 auto}
+.htop .amt.ifr.bad{margin-left:24px;padding:0;text-align:left}
 </style>
 <script>/* analytics (GoatCounter): only counts visits to the real site, not previews or local tests */
 (function(){var h=location.hostname;if(h!=="dwindle.us"&&h!=="www.dwindle.us")return;var s=document.createElement("script");s.async=true;s.src="https://gc.zgo.at/count.js";s.setAttribute("data-goatcounter","https://dwindle.goatcounter.com/count");document.head.appendChild(s);})();</script>
